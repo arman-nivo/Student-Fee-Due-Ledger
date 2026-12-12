@@ -1,0 +1,40 @@
+# .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+TestResults/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Compiled vite / vitest configuration
+frontend/vite.config.js
+frontend/vite.config.d.ts
+frontend/vitest.config.js
+frontend/vitest.config.d.ts
+
+# Local configuration and secrets
+.env
+.env.local
+.env.*.local
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
+AI_USAGE.md
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local run folder (pid files and logs of scripts/run-local.sh)
+run/

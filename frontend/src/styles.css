@@ -1,0 +1,76 @@
+body {
+  margin: 0;
+  background: #f4f7f6;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  height: auto;
+  min-height: 64px;
+  line-height: 1.4;
+  flex-wrap: wrap;
+}
+
+.app-title {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.app-title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1.35;
+}
+
+.branch-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  line-height: 1.4;
+}
+
+.branch-picker-label {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.page {
+  padding: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.stat-row {
+  margin-bottom: 16px;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.amount-due {
+  color: #b45309;
+}
+
+.amount-paid {
+  color: #047857;
+}

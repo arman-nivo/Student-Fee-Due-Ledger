@@ -1,0 +1,8 @@
+# Build output must never enter the image: a stale obj/ folder
+# overwrites the packages that dotnet restore downloaded in the container.
+**/bin/
+**/obj/
+publish/
+**/*.user
+**/*.suo
+.vs/
