@@ -29,6 +29,12 @@ public record ProgramView(
     DateTimeOffset CreatedAt);
 
 public record UpdateCourseFeeRequest(long Fee);
+<<<<<<< HEAD
+public record CreateCourseRequest(string Name, long Fee);
+public record UpdateCourseRequest(string Name, long Fee);
+public record UpdateProgramRequest(string Name);
+=======
+>>>>>>> origin/main
 
 public record CreateStudentRequest(
     string Name,

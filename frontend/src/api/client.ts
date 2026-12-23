@@ -100,6 +100,18 @@ export const api = {
       body: JSON.stringify({ fee }),
     }),
 
+<<<<<<< HEAD
+  addCourse: (programId: string, name: string, fee: number) =>
+    request<Course>('/programs/' + programId + '/courses', { method: 'POST', body: JSON.stringify({ name, fee }) }),
+  updateCourse: (courseId: string, name: string, fee: number) =>
+    request<Course>('/courses/' + courseId + '/details', { method: 'PATCH', body: JSON.stringify({ name, fee }) }),
+  deleteCourse: (courseId: string) => request<void>('/courses/' + courseId, { method: 'DELETE' }),
+  updateProgram: (programId: string, name: string) =>
+    request<Program>('/programs/' + programId, { method: 'PATCH', body: JSON.stringify({ name }) }),
+  deleteProgram: (programId: string) => request<void>('/programs/' + programId, { method: 'DELETE' }),
+
+=======
+>>>>>>> origin/main
   listStudents: (search: string) => {
     const query = search.trim() ? '?search=' + encodeURIComponent(search.trim()) : ''
     return request<StudentSummary[]>('/students' + query)

@@ -138,6 +138,77 @@ public class ProgramService
             course.CreatedAt);
     }
 
+<<<<<<< HEAD
+    public async Task<CourseView> AddCourseAsync(Guid programId, CreateCourseRequest request, CancellationToken ct = default)
+    {
+        var name = (request.Name ?? string.Empty).Trim();
+        var program = await _db.Programs.Include(p => p.Courses).FirstOrDefaultAsync(p => p.Id == programId, ct)
+            ?? throw ApiException.NotFound("PROGRAM_NOT_FOUND", "Program পাওয়া যায়নি।");
+        if (name.Length == 0 || name.Length > 160 || request.Fee < 0)
+            throw ApiException.BadRequest("VALIDATION_FAILED", "Course-এর নাম ও fee ঠিক করুন।");
+        if (program.Courses.Any(c => c.Name.ToLower() == name.ToLower()))
+            throw ApiException.Conflict("COURSE_EXISTS", "এই program-এ একই নামের course আছে।");
+        var course = new Course { Id = Guid.NewGuid(), ProgramId = programId, Program = program, Name = name, Fee = request.Fee, CreatedAt = DateTimeOffset.UtcNow };
+        _db.Courses.Add(course);
+        await _db.SaveChangesAsync(ct);
+        await _cache.RemoveAsync(_keys.Programs);
+        return new CourseView(course.Id, programId, program.Name, course.Name, course.Fee, course.CreatedAt);
+    }
+
+    public async Task<CourseView> UpdateCourseAsync(Guid courseId, UpdateCourseRequest request, CancellationToken ct = default)
+    {
+        var name = (request.Name ?? string.Empty).Trim();
+        var course = await _db.Courses.Include(c => c.Program).FirstOrDefaultAsync(c => c.Id == courseId, ct)
+            ?? throw ApiException.NotFound("COURSE_NOT_FOUND", "Course পাওয়া যায়নি।");
+        if (name.Length == 0 || name.Length > 160 || request.Fee < 0)
+            throw ApiException.BadRequest("VALIDATION_FAILED", "Course-এর নাম ও fee ঠিক করুন।");
+        if (await _db.Courses.AnyAsync(c => c.ProgramId == course.ProgramId && c.Id != courseId && c.Name.ToLower() == name.ToLower(), ct))
+            throw ApiException.Conflict("COURSE_EXISTS", "এই program-এ একই নামের course আছে।");
+        course.Name = name;
+        course.Fee = request.Fee;
+        await _db.SaveChangesAsync(ct);
+        await _cache.RemoveAsync(_keys.Programs);
+        return new CourseView(course.Id, course.ProgramId, course.Program?.Name ?? string.Empty, course.Name, course.Fee, course.CreatedAt);
+    }
+
+    public async Task DeleteCourseAsync(Guid courseId, CancellationToken ct = default)
+    {
+        var course = await _db.Courses.FirstOrDefaultAsync(c => c.Id == courseId, ct)
+            ?? throw ApiException.NotFound("COURSE_NOT_FOUND", "Course পাওয়া যায়নি।");
+        if (await _db.StudentCourses.AnyAsync(sc => sc.CourseId == courseId, ct))
+            throw ApiException.Conflict("COURSE_IN_USE", "এই course-এ শিক্ষার্থী ভর্তি আছে, তাই মুছে ফেলা যাবে না। নাম বা fee edit করতে পারেন।");
+        _db.Courses.Remove(course);
+        await _db.SaveChangesAsync(ct);
+        await _cache.RemoveAsync(_keys.Programs);
+    }
+
+    public async Task<ProgramView> UpdateProgramAsync(Guid programId, UpdateProgramRequest request, CancellationToken ct = default)
+    {
+        var name = (request.Name ?? string.Empty).Trim();
+        if (name.Length == 0 || name.Length > 160) throw ApiException.BadRequest("VALIDATION_FAILED", "Program-এর নাম ঠিক করুন।");
+        var program = await _db.Programs.Include(p => p.Courses).FirstOrDefaultAsync(p => p.Id == programId, ct)
+            ?? throw ApiException.NotFound("PROGRAM_NOT_FOUND", "Program পাওয়া যায়নি।");
+        if (await _db.Programs.AnyAsync(p => p.Id != programId && p.Name == name, ct))
+            throw ApiException.Conflict("PROGRAM_EXISTS", "এই নামের program আগে থেকেই আছে।");
+        program.Name = name;
+        await _db.SaveChangesAsync(ct);
+        await _cache.RemoveAsync(_keys.Programs);
+        return ToView(program);
+    }
+
+    public async Task DeleteProgramAsync(Guid programId, CancellationToken ct = default)
+    {
+        var program = await _db.Programs.Include(p => p.Courses).FirstOrDefaultAsync(p => p.Id == programId, ct)
+            ?? throw ApiException.NotFound("PROGRAM_NOT_FOUND", "Program পাওয়া যায়নি।");
+        if (await _db.Students.AnyAsync(s => s.ProgramId == programId, ct))
+            throw ApiException.Conflict("PROGRAM_IN_USE", "এই program-এ শিক্ষার্থী ভর্তি আছে, তাই মুছে ফেলা যাবে না।");
+        _db.Programs.Remove(program);
+        await _db.SaveChangesAsync(ct);
+        await _cache.RemoveAsync(_keys.Programs);
+    }
+
+=======
+>>>>>>> origin/main
     public static ProgramView ToView(TrainingProgram program) => new(
         program.Id,
         program.Name,

@@ -15,7 +15,11 @@ import {
   Typography,
   message,
 } from 'antd'
+<<<<<<< HEAD
+import { DeleteOutlined, EditOutlined, PlusOutlined, SaveOutlined, CloseOutlined } from '@ant-design/icons'
+=======
 import { DeleteOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons'
+>>>>>>> origin/main
 import { api } from '../api/client'
 import type { Branch, Course, Program } from '../api/types'
 import { useBranches } from '../state/BranchContext'
@@ -35,8 +39,15 @@ export default function SetupPage() {
   const [courses, setCourses] = useState<CourseDraft[]>([{ name: '', fee: 0 }])
   const [savingBranch, setSavingBranch] = useState(false)
   const [savingProgram, setSavingProgram] = useState(false)
+<<<<<<< HEAD
+  const [courseEdits, setCourseEdits] = useState<Record<string, CourseDraft>>({})
+  const [newCourses, setNewCourses] = useState<Record<string, CourseDraft>>({})
+  const [programEdits, setProgramEdits] = useState<Record<string, string>>({})
+  const [addingCourseId, setAddingCourseId] = useState<string | null>(null)
+=======
   const [feeEdits, setFeeEdits] = useState<Record<string, number>>({})
   const [savingCourseId, setSavingCourseId] = useState<string | null>(null)
+>>>>>>> origin/main
 
   const load = async () => {
     try {
@@ -104,6 +115,75 @@ export default function SetupPage() {
     }
   }
 
+<<<<<<< HEAD
+  const saveCourse = async (course: Course) => {
+    const draft = courseEdits[course.id] ?? { name: course.name, fee: course.fee }
+    try {
+      await api.updateCourse(course.id, draft.name.trim(), draft.fee)
+      setCourseEdits((current) => { const next = { ...current }; delete next[course.id]; return next })
+      await load()
+      message.success('Course আপডেট হয়েছে। আগে ভর্তি হওয়া শিক্ষার্থীদের হিসাব অপরিবর্তিত আছে।')
+    } catch (err) { setError(err) }
+  }
+
+  const addCourse = async (programId: string) => {
+    const draft = newCourses[programId] ?? { name: '', fee: 0 }
+    if (!draft.name.trim()) { message.warning('Course-এর নাম লিখুন।'); return }
+    try {
+      await api.addCourse(programId, draft.name.trim(), draft.fee)
+      setNewCourses((current) => ({ ...current, [programId]: { name: '', fee: 0 } }))
+      setAddingCourseId(null)
+      await load()
+      message.success('Program-এ নতুন course যোগ হয়েছে।')
+    } catch (err) { setError(err) }
+  }
+
+  const programCards = programs.map((program) => (
+    <Card key={program.id} className="program-card" size="small">
+      <div className="program-card-head">
+        <div className="program-card-title">
+          <Typography.Title level={5}>{program.name}</Typography.Title>
+          <Typography.Text className="muted">{program.courses.length}টি course</Typography.Text>
+        </div>
+        <Space wrap>
+          {programEdits[program.id] !== undefined ? <>
+            <Input aria-label="Program-এর নাম" value={programEdits[program.id]} onChange={(e) => setProgramEdits((current) => ({ ...current, [program.id]: e.target.value }))} />
+            <Button type="primary" icon={<SaveOutlined />} disabled={!programEdits[program.id].trim()} onClick={async () => { try { await api.updateProgram(program.id, programEdits[program.id].trim()); setProgramEdits((current) => { const next = { ...current }; delete next[program.id]; return next }); await load(); message.success('Program-এর নাম আপডেট হয়েছে।') } catch (err) { setError(err) } }}>সংরক্ষণ</Button>
+            <Button icon={<CloseOutlined />} onClick={() => setProgramEdits((current) => { const next = { ...current }; delete next[program.id]; return next })}>বাতিল</Button>
+          </> : <>
+            <Button icon={<EditOutlined />} onClick={() => setProgramEdits((current) => ({ ...current, [program.id]: program.name }))}>নাম edit</Button>
+            <Popconfirm title="এই program মুছবেন?" description="এখানে কোনো শিক্ষার্থী ভর্তি থাকলে মুছতে পারবেন না।" onConfirm={async () => { try { await api.deleteProgram(program.id); await load(); message.success('Program মুছে ফেলা হয়েছে।') } catch (err) { setError(err) } }}><Button danger icon={<DeleteOutlined />}>Program মুছুন</Button></Popconfirm>
+          </>}
+        </Space>
+      </div>
+      <div className="course-list">
+        {program.courses.map((course) => {
+          const editing = courseEdits[course.id]
+          return <div className="course-row" key={course.id}>
+            {editing ? <div className="course-edit-form">
+              <Input aria-label="Course-এর নাম" placeholder="Course-এর নাম" value={editing.name} onChange={(e) => setCourseEdits((current) => ({ ...current, [course.id]: { ...editing, name: e.target.value } }))} />
+              <InputNumber aria-label="Course fee" min={0} value={editing.fee} onChange={(v) => setCourseEdits((current) => ({ ...current, [course.id]: { ...editing, fee: v ?? 0 } }))} />
+              <Button type="primary" icon={<SaveOutlined />} onClick={() => void saveCourse(course)}>সংরক্ষণ</Button>
+              <Button icon={<CloseOutlined />} onClick={() => setCourseEdits((current) => { const next = { ...current }; delete next[course.id]; return next })}>বাতিল</Button>
+            </div> : <>
+              <div><Typography.Text strong>{course.name}</Typography.Text><Tag color="green">{formatMoney(course.fee)} টাকা</Tag></div>
+              <Space size="small"><Button size="small" icon={<EditOutlined />} onClick={() => setCourseEdits((current) => ({ ...current, [course.id]: { name: course.name, fee: course.fee } }))}>Edit</Button><Popconfirm title="Course মুছবেন?" description="এখানে কোনো শিক্ষার্থী ভর্তি থাকলে মুছতে পারবেন না।" onConfirm={async () => { try { await api.deleteCourse(course.id); await load(); message.success('Course মুছে ফেলা হয়েছে।') } catch (err) { setError(err) } }}><Button size="small" danger icon={<DeleteOutlined />}>মুছুন</Button></Popconfirm></Space>
+            </>}
+          </div>
+        })}
+      </div>
+      {addingCourseId === program.id ? <div className="add-course-form">
+        <Typography.Text strong>নতুন course-এর তথ্য</Typography.Text>
+        <div className="course-edit-form">
+          <Input aria-label="নতুন course-এর নাম" placeholder="Course-এর নাম" value={(newCourses[program.id] ?? { name: '', fee: 0 }).name} onChange={(e) => setNewCourses((current) => ({ ...current, [program.id]: { ...(current[program.id] ?? { name: '', fee: 0 }), name: e.target.value } }))} />
+          <InputNumber aria-label="নতুন course fee" min={0} placeholder="Fee (টাকা)" value={(newCourses[program.id] ?? { name: '', fee: 0 }).fee} onChange={(v) => setNewCourses((current) => ({ ...current, [program.id]: { ...(current[program.id] ?? { name: '', fee: 0 }), fee: v ?? 0 } }))} />
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => void addCourse(program.id)}>যোগ করুন</Button>
+          <Button onClick={() => setAddingCourseId(null)}>বাতিল</Button>
+        </div>
+      </div> : <Button className="add-course-trigger" icon={<PlusOutlined />} onClick={() => setAddingCourseId(program.id)}>এই program-এ course যোগ করুন</Button>}
+    </Card>
+  ))
+=======
   const saveFee = async (course: Course) => {
     const fee = feeEdits[course.id]
     if (fee === undefined) return
@@ -165,6 +245,7 @@ export default function SetupPage() {
       </div>
     ),
   }))
+>>>>>>> origin/main
 
   return (
     <div>
@@ -273,6 +354,13 @@ export default function SetupPage() {
         </Space>
       </Card>
 
+<<<<<<< HEAD
+      <Card title="Program ও course পরিচালনা" extra={<Tag color="blue">{programs.length}টি program</Tag>}>
+        <Typography.Paragraph className="muted">প্রতিটি program-এর course আলাদাভাবে যোগ, edit বা মুছুন। ভর্তি থাকা শিক্ষার্থীর পুরোনো হিসাব বদলাবে না।</Typography.Paragraph>
+        {programs.length ? <div className="program-card-list">{programCards}</div> : <div className="empty-programs"><Typography.Text className="muted">এখনো কোনো program তৈরি হয়নি। উপরের ফর্মে প্রথম program তৈরি করুন।</Typography.Text></div>}
+        <Typography.Paragraph className="muted" style={{ marginTop: 12, marginBottom: 0 }}>
+          Fee বা course-এর নাম edit করলে তা নতুন ভর্তির জন্য প্রযোজ্য হবে। আগের শিক্ষার্থীর হিসাব অপরিবর্তিত থাকবে।
+=======
       <Card title="Program ও course-এর fee">
         <Table
           size="small"
@@ -287,6 +375,7 @@ export default function SetupPage() {
         <Typography.Paragraph className="muted" style={{ marginTop: 12, marginBottom: 0 }}>
           Fee বদলালে কেবল নতুন ভর্তির হিসাব বদলাবে। আগে ভর্তি হওয়া শিক্ষার্থীদের fee, discount,
           payable বা due কোনোভাবেই বদলায় না।
+>>>>>>> origin/main
         </Typography.Paragraph>
       </Card>
     </div>

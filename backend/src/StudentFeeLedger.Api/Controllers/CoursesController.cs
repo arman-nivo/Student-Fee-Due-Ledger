@@ -25,4 +25,22 @@ public class CoursesController : ControllerBase
         var course = await _service.UpdateFeeAsync(courseId, request, ct);
         return Ok(course);
     }
+<<<<<<< HEAD
+
+    [HttpPatch("/courses/{courseId:guid}/details")]
+    public async Task<ActionResult<CourseView>> Update(Guid courseId, [FromBody] UpdateCourseRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateCourseAsync(courseId, request, ct));
+
+    [HttpDelete("/courses/{courseId:guid}")]
+    public async Task<IActionResult> Delete(Guid courseId, CancellationToken ct)
+    {
+        await _service.DeleteCourseAsync(courseId, ct);
+        return NoContent();
+    }
+
+    [HttpPost("/programs/{programId:guid}/courses")]
+    public async Task<ActionResult<CourseView>> Add(Guid programId, [FromBody] CreateCourseRequest request, CancellationToken ct)
+        => Ok(await _service.AddCourseAsync(programId, request, ct));
+=======
+>>>>>>> origin/main
 }

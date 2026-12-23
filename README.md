@@ -37,6 +37,8 @@ missing receipt number is treated by an auditor as a sign that money was moved.
 
 ## Run it
 
+<<<<<<< HEAD
+=======
 ### One command
 
 If PostgreSQL and Redis are installed on the machine:
@@ -110,6 +112,7 @@ npm run dev          # -> http://localhost:5173
 | `Address already in use` on 8080 | Another process has the port: `ASPNETCORE_URLS=http://localhost:8081 dotnet run --project src/StudentFeeLedger.Api` |
 | `redis: Connection refused` | Redis is not running: `brew services start redis` |
 
+>>>>>>> origin/main
 ### With Docker (everything at once)
 
 ```bash
@@ -121,6 +124,8 @@ docker compose up --build
 * API: <http://localhost:8080>  (Swagger UI: <http://localhost:8080/swagger>)
 * UI: <http://localhost:5173>
 
+<<<<<<< HEAD
+=======
 If a port on your machine is already taken (a local PostgreSQL on 5432 is common), move it
 without editing the file:
 
@@ -133,6 +138,7 @@ POSTGRES_PORT=55432 REDIS_PORT=6380 API_PORT=8080 UI_PORT=5173 docker compose up
 `frontend/.dockerignore` keep those folders out, so pull the latest version before trying
 again.
 
+>>>>>>> origin/main
 ### Without Docker
 
 You need PostgreSQL and Redis running locally.
