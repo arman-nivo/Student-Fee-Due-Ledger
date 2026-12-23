@@ -6,7 +6,11 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: student_fee_ledger
     ports:
+<<<<<<< HEAD
       - "5432:5432"
+=======
+      - "${POSTGRES_PORT:-5432}:5432"
+>>>>>>> origin/main
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -19,7 +23,11 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
+<<<<<<< HEAD
       - "6379:6379"
+=======
+      - "${REDIS_PORT:-6379}:6379"
+>>>>>>> origin/main
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,9 +41,15 @@ services:
       POSTGRES_CONNECTION: "Host=postgres;Port=5432;Database=student_fee_ledger;Username=postgres;Password=postgres"
       REDIS_CONNECTION: "redis:6379"
       ASPNETCORE_URLS: "http://0.0.0.0:8080"
+<<<<<<< HEAD
       SEED_DEMO_DATA: "true"
     ports:
       - "8080:8080"
+=======
+      SEED_DEMO_DATA: "${SEED_DEMO_DATA:-true}"
+    ports:
+      - "${API_PORT:-8080}:8080"
+>>>>>>> origin/main
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,9 +60,15 @@ services:
     build:
       context: ./frontend
       args:
+<<<<<<< HEAD
         VITE_API_BASE_URL: "http://localhost:8080"
     ports:
       - "5173:80"
+=======
+        VITE_API_BASE_URL: "http://localhost:${API_PORT:-8080}"
+    ports:
+      - "${UI_PORT:-5173}:80"
+>>>>>>> origin/main
     depends_on:
       - api
 

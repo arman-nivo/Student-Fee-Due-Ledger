@@ -31,6 +31,7 @@ public class ProgramsController : ControllerBase
         var programs = await _service.GetAllAsync(ct);
         return Ok(programs);
     }
+<<<<<<< HEAD
 
     [HttpPatch("/programs/{programId:guid}")]
     public async Task<ActionResult<ProgramView>> Update(Guid programId, [FromBody] UpdateProgramRequest request, CancellationToken ct)
@@ -42,4 +43,6 @@ public class ProgramsController : ControllerBase
         await _service.DeleteProgramAsync(programId, ct);
         return NoContent();
     }
+=======
+>>>>>>> origin/main
 }

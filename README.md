@@ -37,6 +37,82 @@ missing receipt number is treated by an auditor as a sign that money was moved.
 
 ## Run it
 
+<<<<<<< HEAD
+=======
+### One command
+
+If PostgreSQL and Redis are installed on the machine:
+
+```bash
+bash scripts/run-local.sh
+```
+
+It starts PostgreSQL, Redis, the API on <http://localhost:8080> and the UI on
+<http://localhost:5173>, applies the migrations and prints where everything lives.
+`bash scripts/run-local.sh stop` stops the API and the UI again, `status` shows what is
+running. Logs land in `run/api.log` and `run/frontend.log`.
+
+### Step by step: the backend only (macOS)
+
+**1. Install what it needs**
+
+```bash
+# .NET 10 SDK  ->  https://dotnet.microsoft.com/download/dotnet/10.0
+brew install --cask dotnet-sdk        # or download the .pkg from the link above
+brew install postgresql@16 && brew services start postgresql@16
+brew install redis         && brew services start redis
+```
+
+**2. Create the database**
+
+```bash
+psql postgres -c "ALTER USER postgres PASSWORD 'postgres';"
+createdb student_fee_ledger
+```
+
+Homebrew makes *your* macOS user the superuser, so the `ALTER USER` line is what lets the app
+connect as `postgres`. If your PostgreSQL runs on another port, change `Port=5432` in the
+connection string below.
+
+**3. Start the API**
+
+```bash
+cd backend
+export POSTGRES_CONNECTION="Host=localhost;Port=5432;Database=student_fee_ledger;Username=postgres;Password=postgres"
+export REDIS_CONNECTION="localhost:6379"
+dotnet run --project src/StudentFeeLedger.Api
+```
+
+You should see `Now listening on: http://0.0.0.0:8080`. The first start applies the
+migrations and inserts the demo data (2 branches, 2 programs, 4 students).
+
+**4. Check that it works**
+
+```bash
+curl http://localhost:8080/health
+# {"status":"ok","postgres":"up","redis":"up","utcNow":"..."}
+open http://localhost:8080/swagger
+```
+
+**5. The UI, in a second terminal**
+
+```bash
+cd frontend
+npm install
+npm run dev          # -> http://localhost:5173
+```
+
+**If something goes wrong**
+
+| Message | What to do |
+|---|---|
+| `You must install .NET 10.0 to run this application` | Only a newer SDK is installed. Install the .NET 10 SDK, or run it with `DOTNET_ROLL_FORWARD=Major dotnet run --project src/StudentFeeLedger.Api` |
+| `Connection refused` on port 5432 | PostgreSQL is not running: `brew services start postgresql@16` |
+| `password authentication failed for user "postgres"` | Step 2's `ALTER USER` line was skipped |
+| `Address already in use` on 8080 | Another process has the port: `ASPNETCORE_URLS=http://localhost:8081 dotnet run --project src/StudentFeeLedger.Api` |
+| `redis: Connection refused` | Redis is not running: `brew services start redis` |
+
+>>>>>>> origin/main
 ### With Docker (everything at once)
 
 ```bash
@@ -48,6 +124,21 @@ docker compose up --build
 * API: <http://localhost:8080>  (Swagger UI: <http://localhost:8080/swagger>)
 * UI: <http://localhost:5173>
 
+<<<<<<< HEAD
+=======
+If a port on your machine is already taken (a local PostgreSQL on 5432 is common), move it
+without editing the file:
+
+```bash
+POSTGRES_PORT=55432 REDIS_PORT=6380 API_PORT=8080 UI_PORT=5173 docker compose up --build
+```
+
+**If the image build fails with `NETSDK1064` or a missing package:** a stale `bin/` or
+`obj/` folder was copied into the image. Both `backend/.dockerignore` and
+`frontend/.dockerignore` keep those folders out, so pull the latest version before trying
+again.
+
+>>>>>>> origin/main
 ### Without Docker
 
 You need PostgreSQL and Redis running locally.

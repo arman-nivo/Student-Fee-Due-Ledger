@@ -138,6 +138,7 @@ public class ProgramService
             course.CreatedAt);
     }
 
+<<<<<<< HEAD
     public async Task<CourseView> AddCourseAsync(Guid programId, CreateCourseRequest request, CancellationToken ct = default)
     {
         var name = (request.Name ?? string.Empty).Trim();
@@ -206,6 +207,8 @@ public class ProgramService
         await _cache.RemoveAsync(_keys.Programs);
     }
 
+=======
+>>>>>>> origin/main
     public static ProgramView ToView(TrainingProgram program) => new(
         program.Id,
         program.Name,

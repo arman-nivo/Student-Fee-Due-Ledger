@@ -179,8 +179,13 @@ which it already is.
 
 ## 10. ORM, schema and migrations
 
+<<<<<<< HEAD
 **Decision:** EF Core 10 with Npgsql, snake_case column names, one initial migration, applied on
 startup with a retry loop. The project was upgraded from EF Core 8 to EF Core 10.
+=======
+**Decision:** EF Core 8 with Npgsql, snake_case column names, one initial migration, applied on
+startup with a retry loop.
+>>>>>>> origin/main
 
 **Why:** EF Core is the default ORM for .NET, the migrations give the reviewer a readable schema
 history, and applying them on startup means "clone, run, works" without a separate migration

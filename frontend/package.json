@@ -20,7 +20,10 @@
     "react-router-dom": "6.28.1"
   },
   "devDependencies": {
+<<<<<<< HEAD
     "@testing-library/dom": "^10.4.2",
+=======
+>>>>>>> origin/main
     "@testing-library/react": "16.1.0",
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.5",
