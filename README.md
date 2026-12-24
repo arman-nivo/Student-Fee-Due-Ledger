@@ -80,7 +80,7 @@ connection string below.
 cd backend
 export POSTGRES_CONNECTION="Host=localhost;Port=5432;Database=student_fee_ledger;Username=postgres;Password=postgres"
 export REDIS_CONNECTION="localhost:6379"
-dotnet run --project src/StudentFeeLedger.Api
+dotnet watch
 ```
 
 You should see `Now listening on: http://0.0.0.0:8080`. The first start applies the

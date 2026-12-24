@@ -13,11 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         token: {
           colorPrimary: '#0f766e',
           colorInfo: '#0f766e',
-<<<<<<< HEAD
           borderRadius: 9,
-=======
-          borderRadius: 6,
->>>>>>> origin/main
           fontFamily:
             "'Noto Sans Bengali', 'Hind Siliguri', 'Segoe UI', system-ui, -apple-system, sans-serif",
         },
